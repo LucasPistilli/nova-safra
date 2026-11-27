@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nova Safra</title>
+  <meta name="description" content="Planejamento financeiro para quem trabalha por safra.">
+  <meta name="theme-color" content="#0bc48a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/app-icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/app-icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/app-icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Nova Safra">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/calc.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+
+  <!-- ===================== ABERTURA ===================== -->
+  <header class="hero" id="topo">
+    <div class="hero__stage">
+      <picture class="hero__media">
+        <source media="(max-width: 700px)" srcset="assets/hero-mobile.webp">
+        <img class="hero__img" src="assets/hero.webp" alt="Muda de café crescendo em solo fértil, com a lavoura ao fundo">
+      </picture>
+      <div class="hero__shade"></div>
+
+      <div class="hero__copy">
+        <img class="hero__mark" src="assets/brand/logo-mark.svg" alt="" width="64" height="64">
+        <p class="hero__eyebrow">Para quem trabalha por safra</p>
+        <h1 class="hero__title">Nova Safra</h1>
+        <p class="hero__lead">Seu dinheiro organizado do começo ao fim da safra.</p>
+      </div>
+
+      <a class="hero__cue" href="#app">
+        <span>role para começar</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="app" id="app">
+
+    <!-- ===================== NAV ===================== -->
+    <nav class="nav" aria-label="Seções do app">
+      <div class="nav__inner">
+        <div class="nav__brand">
+          <span class="nav__logo"><img class="nav__mark" src="assets/brand/logo-mark.svg" alt="" width="30" height="30">Nova Safra</span>
+          <span class="nav__hello"><span class="t2" data-bind="saudacao">Olá</span><strong class="h2" data-bind="nome-curto">Bem-vindo</strong></span>
+        </div>
+        <div class="nav__tabs" role="tablist">
+          <button class="tab is-active" role="tab" aria-selected="true" data-view="painel">Painel</button>
+          <button class="tab" role="tab" aria-selected="false" data-view="pagamentos">Pagamentos</button>
+          <button class="tab" role="tab" aria-selected="false" data-view="safra">Safra</button>
+          <button class="tab" role="tab" aria-selected="false" data-view="despesas">Despesas</button>
+          <button class="tab" role="tab" aria-selected="false" data-view="guardar">Guardar</button>
+        </div>
+        <div class="nav__user">
+          <button class="icon-btn" aria-label="Lembretes" data-open="lembrete-lista"><span class="ico ico--sino"></span><span class="badge" data-bind="badge" hidden></span></button>
+          <button class="avatar" aria-label="Meus dados e configurações" data-open="config" data-bind="iniciais">NS</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="views">
+
+      <!-- ===================== CONFIGURAÇÃO INICIAL ===================== -->
+      <section class="view view--setup" id="view-setup" aria-label="Configuração inicial" hidden>
+        <header class="view__head span-4">
+          <div>
+            <h2 class="h1">Vamos começar</h2>
+            <p class="t2">Leva 1 minuto. Pegue seu contrato ou um contracheque, se tiver.</p>
+          </div>
+        </header>
+        <article class="card span-4 setup-card">
+          <div class="setup-form" data-form-host="perfil"></div>
+          <div class="setup-actions">
+            <button class="btn btn--primary" data-action="salvar-setup">Começar a usar</button>
+          </div>
+          <p class="t3x">Seus dados ficam só neste aparelho. Ninguém da empresa vê seus gastos.</p>
+        </article>
+      </section>
+
+      <!-- ===================== PAINEL ===================== -->
+      <section class="view view--painel is-active" id="view-painel" role="tabpanel" aria-label="Painel">
+
+        <div class="banner span-4" data-bind="banner" hidden></div>
+        <div class="pendencias span-4" data-render="pendencias"></div>
+
+        <article class="card card--hero span-4 saldo">
+          <div class="saldo__info">
+            <p class="t3">Saldo disponível · <span data-bind="mes-nome">mês</span></p>
+            <p class="num num--xl" data-bind="saldo">R$ 0,00</p>
+            <p class="t2" data-bind="saldo-nota">Pagamento + cartão − despesas</p>
+          </div>
+          <div class="saldo__acoes">
+            <button class="acao" data-open="despesa"><span class="ico ico--recibo"></span><span>Nova despesa</span></button>
+            <button class="acao" data-open="ocorrencia"><span class="ico ico--agenda"></span><span>Falta / atestado</span></button>
+            <button class="acao" data-open="pagamento"><span class="ico ico--check"></span><span>Recebi pagamento</span></button>
+          </div>
+        </article>
+
+        <article class="card stat">
+          <p class="t3">Salário líquido <span class="muted">(estimado)</span></p>
+          <p class="num num--lg" data-bind="liquido">R$ 0,00</p>
+        </article>
+        <article class="card stat">
+          <p class="t3">Cartão alimentação</p>
+          <p class="num num--lg" data-bind="cartao-saldo">R$ 0,00</p>
+        </article>
+        <article class="card span-2 aviso" data-bind-class="comparativo">
+          <span class="ico ico--ok"></span>
+          <div>
+            <p class="h3" data-bind="comp-titulo">Comparado ao mês passado</p>
+            <p class="t2" data-bind="comp-texto">Lance suas despesas para ver a comparação.</p>
+          </div>
+        </article>
+
+        <article class="card span-2">
+          <p class="t3">Quanto posso gastar por dia</p>
+          <div class="diario">
+            <div class="ring">
+              <svg viewBox="0 0 80 80" aria-hidden="true">
+                <circle class="ring__track" cx="40" cy="40" r="34"/>
+                <circle class="ring__bar" cx="40" cy="40" r="34" pathLength="100" data-bind-ring="ring"/>
+              </svg>
+              <div class="ring__label"><span class="num" data-bind="por-dia">R$ 0</span><span class="t3x">por dia</span></div>
+            </div>
+            <div>
+              <p class="t1" data-bind="dias-texto">—</p>
+              <p class="t2" data-bind="ritmo-texto">—</p>
+              <p class="t3x guardar-nota" data-bind="guardar-nota" hidden></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card span-2">
+          <div class="card__head">
+            <p class="t3">Pra onde foi seu dinheiro</p>
+            <button class="lnk" data-goto="despesas">ver despesas</button>
+          </div>
+          <div class="donut-row" data-render="donut-painel"></div>
+        </article>
+
+        <article class="card span-2">
+          <div class="card__head">
+            <p class="t3">Contas fixas</p>
+            <button class="lnk" data-open="lembrete-lista">ver todas</button>
+          </div>
+          <ul class="lembretes lembretes--lista" data-render="lembretes-painel"></ul>
+        </article>
+
+        <article class="card span-2 credito">
+          <div class="card__head">
+            <p class="t3">Cartão de crédito</p>
+            <button class="lnk" data-open="cartao">+ cartão</button>
+          </div>
+          <div data-render="credito"></div>
+        </article>
+      </section>
+
+      <!-- ===================== PAGAMENTOS ===================== -->
+      <section class="view view--pagamentos" id="view-pagamentos" role="tabpanel" aria-label="Pagamentos" hidden>
+        <header class="view__head span-4">
+          <h2 class="h1">Pagamentos</h2>
+          <p class="t2">Acompanhe seu salário mês a mês</p>
+        </header>
+
+        <div class="mes-select span-4">
+          <label class="select">
+            <span class="sr-only">Mês</span>
+            <select data-bind-select="mes-pagamento"></select>
+          </label>
+        </div>
+
+        <article class="card span-3 calc">
+          <p class="t3" data-bind="pag-titulo">Salário</p>
+          <dl class="rows" data-render="pag-linhas"></dl>
+          <div class="extras-edit">
+            <label for="extras-mes" class="t2">Horas extras feitas neste mês</label>
+            <div class="stepper">
+              <button class="stepper__btn" data-action="extras" data-delta="-1" aria-label="Menos uma hora">−</button>
+              <input id="extras-mes" class="stepper__input" type="number" min="0" step="1" inputmode="numeric" data-bind-input="extras">
+              <button class="stepper__btn" data-action="extras" data-delta="1" aria-label="Mais uma hora">+</button>
+            </div>
+          </div>
+          <div class="alerta" data-bind="pag-alerta" hidden></div>
+          <div class="recebido" data-render="pag-recebido"></div>
+        </article>
+
+        <div class="span-1 meses">
+          <p class="t3 meses__titulo">Outros meses da safra</p>
+          <div class="meses__lista" data-render="meses-lista"></div>
+        </div>
+      </section>
+
+      <!-- ===================== SAFRA ===================== -->
+      <section class="view view--safra" id="view-safra" role="tabpanel" aria-label="Safra" hidden>
+        <header class="view__head span-4 view__head--row">
+          <div>
+            <h2 class="h1">Safra</h2>
+            <p class="t2" data-bind="local">—</p>
+          </div>
+          <button class="pill" data-open="config">editar</button>
+        </header>
+
+        <article class="card card--hero span-4 safra-atual">
+          <div>
+            <p class="t3" data-bind="safra-titulo">Safra atual</p>
+            <p class="t1" data-bind="safra-periodo">—</p>
+          </div>
+          <div class="safra-atual__prog">
+            <div class="bar"><span class="bar__fill" data-bind-width="safra-prog"></span></div>
+            <p class="t3x" data-bind="safra-dias">—</p>
+          </div>
+        </article>
+
+        <article class="card span-2">
+          <p class="t3">Dados do contrato</p>
+          <dl class="grid-dados" data-render="contrato"></dl>
+        </article>
+
+        <article class="card span-2">
+          <p class="t3">Cartão alimentação · <span data-bind="mes-nome">mês</span></p>
+          <dl class="rows" data-render="cartao-linhas"></dl>
+        </article>
+
+        <article class="card span-2">
+          <p class="t3">Fim da safra · quanto deve entrar</p>
+          <dl class="rows" data-render="rescisao"></dl>
+          <p class="t3x nota">Estimativa bruta de 13º, férias + 1/3 e FGTS proporcionais. Confirme com o RH: os valores reais dependem do contracheque e do tipo de encerramento.</p>
+        </article>
+
+        <article class="card span-2">
+          <p class="t3">Benefícios dessa safra</p>
+          <ul class="beneficios" data-render="beneficios"></ul>
+        </article>
+
+        <article class="card card--dark span-4 anual">
+          <p class="t3">Planejamento anual</p>
+          <p class="t1">Quanto dá por mês, contando a entressafra</p>
+          <p class="num num--xl"><span data-bind="anual-mes">R$ 0</span> <small>/ mês</small></p>
+          <p class="t2" data-bind="anual-conta">—</p>
+          <p class="t3x">Considera o salário líquido estimado das safras do ano. Se a próxima safra pagar diferente, ajuste em “editar”.</p>
+        </article>
+      </section>
+
+      <!-- ===================== DESPESAS ===================== -->
+      <section class="view view--despesas" id="view-despesas" role="tabpanel" aria-label="Despesas" hidden>
+        <header class="view__head span-4 view__head--row">
+          <div>
+            <h2 class="h1">Despesas</h2>
+            <p class="t2">Como está seu dinheiro</p>
+          </div>
+          <label class="select select--pill">
+            <span class="sr-only">Mês</span>
+            <select data-bind-select="mes-despesa"></select>
+          </label>
+        </header>
+
+        <article class="card span-3 gasto">
+          <div class="card__head">
+            <p class="t3">Você gastou nesse mês</p>
+            <span class="tag tag--fill" data-bind="gasto-selo" hidden></span>
+          </div>
+          <p class="num num--xl" data-bind="gasto-total">R$ 0,00</p>
+          <p class="t2" data-bind="gasto-comp">—</p>
+          <p class="t3x gasto__divisao" data-bind="gasto-divisao" hidden></p>
+        </article>
+
+        <button class="card add span-1" data-open="despesa">+ Adicionar despesa</button>
+
+        <article class="card span-4 fixas">
+          <div class="card__head">
+            <div>
+              <p class="t3">Contas fixas</p>
+              <p class="t2" data-bind="fixas-total">—</p>
+            </div>
+            <button class="lnk" data-open="lembrete">+ adicionar</button>
+          </div>
+          <ul class="fixas__lista" data-render="fixas-despesas"></ul>
+        </article>
+
+        <article class="card span-2">
+          <p class="t3">Pra onde foi seu dinheiro</p>
+          <div class="donut-row" data-render="donut-despesas"></div>
+        </article>
+
+        <article class="card span-2">
+          <p class="t3">Esse mês × mês passado</p>
+          <div class="bars" data-render="barras"></div>
+        </article>
+
+        <article class="card span-2">
+          <p class="t3">Seus maiores gastos</p>
+          <ol class="ranking" data-render="ranking"></ol>
+        </article>
+
+        <article class="card span-2">
+          <div class="card__head">
+            <p class="t3">Histórico</p>
+            <label class="filtro">
+              <span class="sr-only">Filtrar por categoria</span>
+              <select data-bind-select="filtro"></select>
+            </label>
+          </div>
+          <ul class="historico" data-render="historico"></ul>
+        </article>
+      </section>
+
+      <!-- ===================== GUARDAR ===================== -->
+      <section class="view view--guardar" id="view-guardar" role="tabpanel" aria-label="Guardar dinheiro" hidden>
+        <header class="view__head span-4">
+          <h2 class="h1">Guardar dinheiro</h2>
+          <p class="t2">Pra ficar tranquilo nos meses sem trabalhar</p>
+        </header>
+
+        <div class="span-2 stack">
+          <article class="card card--hero meta">
+            <div class="card__head">
+              <p class="t1">Quanto você precisa guardar pra viver tranquilo:</p>
+              <button class="pill pill--dark" data-open="guardar" data-meta="">guardei</button>
+            </div>
+            <p class="num num--xl" data-bind="meta-valor">R$ 0</p>
+            <div class="bar bar--light"><span class="bar__fill" data-bind-width="meta-prog"></span></div>
+            <p class="t1"><span data-bind="meta-tem">Você ainda não guardou nada.</span> <span data-bind="meta-falta"></span></p>
+            <p class="t3x" data-bind="meta-ritmo">—</p>
+          </article>
+
+          <article class="card">
+            <p class="h3">De onde veio esse valor</p>
+            <p class="t2" data-bind="meta-explica">—</p>
+            <div class="meses-box" id="meses">
+              <p class="t3">Quantos meses se preparar pra ficar sem renda?</p>
+              <div class="chips" role="radiogroup" aria-label="Meses sem renda">
+                <button class="chip" role="radio" aria-checked="false" data-meses="2">2 meses</button>
+                <button class="chip" role="radio" aria-checked="false" data-meses="4">4 meses</button>
+                <button class="chip" role="radio" aria-checked="false" data-meses="6">6 meses</button>
+                <button class="chip" role="radio" aria-checked="false" data-meses="outro">outro</button>
+              </div>
+              <label class="outro" hidden>
+                <span class="t2">Quantos meses?</span>
+                <input class="outro__input" type="number" min="1" max="12" value="3" inputmode="numeric">
+              </label>
+              <label class="custo">
+                <span class="t2">Quanto você gasta por mês sem trabalhar</span>
+                <span class="money"><span>R$</span><input type="text" inputmode="decimal" data-bind-input="custo-mes"></span>
+              </label>
+              <p class="t3x">Mudando aqui, a meta é recalculada na hora.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="span-2 stack">
+          <article class="card">
+            <p class="h3 h3--ico"><span class="ico ico--check-verde"></span>O jeito mais simples de guardar</p>
+            <p class="t1">Se você tem conta em algum banco pelo celular, o dinheiro parado ali pode render um pouco todo dia, sem você fazer nada.</p>
+            <div class="exemplo">
+              <p class="t3">Exemplo</p>
+              <p class="t2">Guardando R$ 100/mês por 1 ano, você junta R$ 1.200 e ganha um pouco a mais de rendimento, conforme a taxa da sua conta.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <p class="t3">Como saber se sua conta já rende</p>
+            <ol class="passos">
+              <li><span class="passo">1</span>Abra o aplicativo do seu banco</li>
+              <li><span class="passo">2</span>Procure por “Rendimento” ou “Caixinha”</li>
+              <li><span class="passo">3</span>Se não achar, pesquise o nome do banco + “meu dinheiro rende sozinho”</li>
+            </ol>
+          </article>
+
+          <article class="card">
+            <div class="card__head">
+              <p class="t3">Movimentos</p>
+            </div>
+            <ul class="historico" data-render="reserva-lista"></ul>
+          </article>
+        </div>
+
+        <article class="card span-4 metas" id="metas">
+          <div class="card__head metas__head">
+            <div>
+              <p class="t3">Minhas metas</p>
+              <p class="t2">Coisas que você quer comprar ou pagar com o que guardar</p>
+            </div>
+            <button class="btn btn--ghost btn--sm" data-open="meta">+ Nova meta</button>
+          </div>
+          <div class="prioridade" data-bind="prioridade" hidden></div>
+          <div class="metas__grid" data-render="metas"></div>
+          <p class="t3x metas__feitas" data-bind="metas-feitas" hidden></p>
+        </article>
+
+        <details class="card linha span-4">
+          <summary>Quero entender as diferenças entre as opções <span class="ico ico--seta"></span></summary>
+          <div class="opcoes">
+            <div><p class="h3">Poupança</p><p class="t2">Simples e sem imposto. Rende menos que as outras e só no “aniversário” do depósito.</p></div>
+            <div><p class="h3">Conta que rende / Caixinha</p><p class="t2">Costuma render todo dia e dá pra tirar quando quiser. Veja se o banco diz “100% do CDI” ou parecido.</p></div>
+            <div><p class="h3">CDB com liquidez diária</p><p class="t2">Parecido com a caixinha. Tem proteção do FGC até R$ 250 mil por banco. Paga imposto só sobre o que rendeu.</p></div>
+            <div><p class="h3">Tesouro Selic</p><p class="t2">Título do governo, bem seguro e dá pra resgatar rápido. Precisa abrir conta numa corretora.</p></div>
+          </div>
+        </details>
+
+        <article class="card card--warn span-4 aviso">
+          <span class="ico ico--alerta"></span>
+          <p class="t2">Isso é uma explicação simples, não é conselho de investimento. Pra algo mais específico, vale conversar com alguém do seu banco.</p>
+        </article>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================== FORMULÁRIOS (folhas) ===================== -->
+
+  <dialog class="sheet" id="sheet-despesa" aria-labelledby="t-despesa">
+    <form method="dialog" class="sheet__form" data-form="despesa">
+      <header class="sheet__head"><h2 class="h2" id="t-despesa">Nova despesa</h2><button class="sheet__x" value="cancel" formnovalidate aria-label="Fechar">×</button></header>
+      <label class="field field--big"><span>Valor</span><span class="money money--big"><span>R$</span><input name="valor" type="text" inputmode="decimal" placeholder="0,00" required autocomplete="off"></span></label>
+      <fieldset class="field"><legend>Com o que?</legend><div class="cats" data-render="cats"></div></fieldset>
+      <fieldset class="field"><legend>Pagou com</legend>
+        <div class="seg seg--3">
+          <label><input type="radio" name="pagoCom" value="dinheiro" checked><span>Dinheiro / Pix / débito</span></label>
+          <label><input type="radio" name="pagoCom" value="credito"><span>Cartão de crédito</span></label>
+          <label><input type="radio" name="pagoCom" value="cartao"><span>Cartão alimentação</span></label>
+        </div>
+      </fieldset>
+      <div class="field-row credito-campos" hidden>
+        <label class="field"><span>Qual cartão</span><select name="cartao" data-render="cartoes-opcoes"></select></label>
+        <label class="field"><span>Parcelas</span>
+          <select name="parcelas">
+            <option value="1">À vista</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10">10x</option><option value="11">11x</option><option value="12">12x</option>
+          </select>
+        </label>
+        <p class="t3x credito-dica" data-bind="credito-dica"></p>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>Data</span><input name="data" type="date" required></label>
+        <label class="field"><span>Descrição <span class="muted">(opcional)</span></span><input name="descricao" type="text" maxlength="60" placeholder="ex.: mercado"></label>
+      </div>
+      <button class="btn btn--primary btn--block" value="ok">Salvar despesa</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-ocorrencia" aria-labelledby="t-oc">
+    <form method="dialog" class="sheet__form" data-form="ocorrencia">
+      <header class="sheet__head"><h2 class="h2" id="t-oc">Falta ou atestado</h2><button class="sheet__x" value="cancel" formnovalidate aria-label="Fechar">×</button></header>
+      <fieldset class="field"><legend>O que foi?</legend>
+        <div class="seg">
+          <label><input type="radio" name="tipo" value="atestado" checked><span>Atestado</span></label>
+          <label><input type="radio" name="tipo" value="falta"><span>Falta sem atestado</span></label>
+        </div>
+      </fieldset>
+      <label class="field"><span>Dia</span><input name="data" type="date" required></label>
+      <p class="t3x">Atestado não desconta o salário, mas o dia não conta no cartão alimentação. Falta sem atestado pode descontar o dia de salário (estimamos aqui) e às vezes o descanso da semana — confira no contracheque.</p>
+      <div class="lista-curta" data-render="ocorrencias"></div>
+      <button class="btn btn--primary btn--block" value="ok">Registrar</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-pagamento" aria-labelledby="t-pag">
+    <form method="dialog" class="sheet__form" data-form="pagamento">
+      <header class="sheet__head"><h2 class="h2" id="t-pag">Recebi um pagamento</h2><button class="sheet__x" value="cancel" formnovalidate aria-label="Fechar">×</button></header>
+      <label class="field field--big"><span>Quanto caiu na conta</span><span class="money money--big"><span>R$</span><input name="valor" type="text" inputmode="decimal" placeholder="0,00" required autocomplete="off"></span></label>
+      <div class="field-row">
+        <label class="field"><span>Data</span><input name="data" type="date" required></label>
+        <label class="field"><span>O que foi</span>
+          <select name="descricao">
+            <option>Adiantamento</option><option>Salário</option><option>2ª parcela do salário</option><option>13º salário</option><option>Rescisão / fim da safra</option><option>Outro</option>
+          </select>
+        </label>
+      </div>
+      <p class="t3x">Com o valor real, o saldo do mês passa a usar o que caiu na conta em vez da estimativa. Não precisa lançar o refeitório: ele já sai do salário e entra na estimativa.</p>
+      <button class="btn btn--primary btn--block" value="ok">Salvar</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-lembrete" aria-labelledby="t-lem">
+    <form method="dialog" class="sheet__form" data-form="lembrete">
+      <header class="sheet__head"><h2 class="h2" id="t-lem">Nova conta fixa</h2><button class="sheet__x" value="cancel" formnovalidate aria-label="Fechar">×</button></header>
+      <label class="field"><span>O que é</span><input name="titulo" type="text" maxlength="50" required placeholder="ex.: Aluguel do alojamento"></label>
+      <fieldset class="field"><legend>Como funciona</legend>
+        <div class="seg seg--3">
+          <label><input type="radio" name="modo" value="auto" checked><span>Valor fixo<small>lança sozinho no dia</small></span></label>
+          <label><input type="radio" name="modo" value="perguntar"><span>Valor muda<small>pergunta quanto deu</small></span></label>
+          <label><input type="radio" name="modo" value="lembrar"><span>Só lembrar<small>não lança nada</small></span></label>
+        </div>
+      </fieldset>
+      <div class="field-row">
+        <label class="field"><span>Vence todo dia</span><input name="dia" type="number" min="1" max="31" required inputmode="numeric" placeholder="ex.: 5"></label>
+        <label class="field" data-modo="auto"><span>Valor</span><span class="money"><span>R$</span><input name="valor" type="text" inputmode="decimal" placeholder="0,00" required></span></label>
+      </div>
+      <label class="field" data-modo="auto perguntar"><span>Categoria</span><select name="categoria" data-render="cats-opcoes"></select></label>
+      <label class="check" data-modo="auto" data-bind="lancar-ja-box" hidden><input type="checkbox" name="lancarJa" checked><span data-bind="lancar-ja-txt">Lançar também a deste mês</span></label>
+      <button class="btn btn--primary btn--block" value="ok">Salvar conta</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-lembrete-lista" aria-labelledby="t-leml">
+    <form method="dialog" class="sheet__form">
+      <header class="sheet__head"><h2 class="h2" id="t-leml">Contas fixas</h2><button class="sheet__x" value="cancel" aria-label="Fechar">×</button></header>
+      <ul class="lembretes lembretes--lista" data-render="lembretes-todos"></ul>
+      <button class="btn btn--ghost btn--block" type="button" data-open="lembrete">+ Adicionar conta fixa</button>
+      <div class="avisos-celular" data-render="avisos-celular"></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-cartao" aria-labelledby="t-car">
+    <form method="dialog" class="sheet__form" data-form="cartao">
+      <header class="sheet__head"><h2 class="h2" id="t-car">Novo cartão de crédito</h2><button class="sheet__x" value="cancel" formnovalidate aria-label="Fechar">×</button></header>
+      <label class="field"><span>Nome do cartão</span><input name="nome" type="text" maxlength="30" required placeholder="ex.: Nubank"></label>
+      <div class="field-row">
+        <label class="field"><span>Dia que a fatura fecha</span><input name="fechamento" type="number" min="1" max="31" required inputmode="numeric" placeholder="ex.: 3"></label>
+        <label class="field"><span>Dia que vence</span><input name="vencimento" type="number" min="1" max="31" required inputmode="numeric" placeholder="ex.: 10"></label>
+      </div>
+      <label class="field"><span>Limite <span class="muted">(opcional)</span></span><span class="money"><span>R$</span><input name="limite" type="text" inputmode="decimal" placeholder="0,00"></span></label>
+      <p class="t3x">Os dias estão no aplicativo do banco ou na fatura. Compras feitas depois do fechamento só entram na fatura seguinte.</p>
+      <button class="btn btn--primary btn--block" value="ok">Salvar cartão</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-guardar" aria-labelledby="t-gua">
+    <form method="dialog" class="sheet__form" data-form="guardar">
+      <header class="sheet__head"><h2 class="h2" id="t-gua">Guardar dinheiro</h2><button class="sheet__x" value="cancel" formnovalidate aria-label="Fechar">×</button></header>
+      <fieldset class="field"><legend>O que você fez?</legend>
+        <div class="seg">
+          <label><input type="radio" name="tipo" value="guardar" checked><span>Guardei</span></label>
+          <label><input type="radio" name="tipo" value="retirar"><span>Tirei da reserva</span></label>
+        </div>
+      </fieldset>
+      <label class="field field--big"><span>Valor</span><span class="money money--big"><span>R$</span><input name="valor" type="text" inputmode="decimal" placeholder="0,00" required autocomplete="off"></span></label>
+      <div class="field-row">
+        <label class="field"><span>Para onde vai</span><select name="destino" data-render="destinos"></select></label>
+        <label class="field"><span>Data</span><input name="data" type="date" required></label>
+      </div>
+      <button class="btn btn--primary btn--block" value="ok">Salvar</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-meta" aria-labelledby="t-meta">
+    <form method="dialog" class="sheet__form" data-form="meta">
+      <header class="sheet__head"><h2 class="h2" id="t-meta">Nova meta</h2><button class="sheet__x" value="cancel" formnovalidate aria-label="Fechar">×</button></header>
+      <label class="field"><span>O que você quer</span><input name="nome" type="text" maxlength="40" required placeholder="ex.: Celular novo"></label>
+      <div class="field-row">
+        <label class="field"><span>Quanto custa</span><span class="money"><span>R$</span><input name="valor" type="text" inputmode="decimal" placeholder="0,00" required autocomplete="off"></span></label>
+        <label class="field"><span>Até quando <span class="muted">(opcional)</span></span><input name="prazo" type="date" data-sem-hoje></label>
+      </div>
+      <p class="t3x">Com uma data, calculamos quanto guardar por mês e já descontamos isso do “quanto posso gastar por dia”.</p>
+      <button class="btn btn--primary btn--block" value="ok">Criar meta</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet--wide" id="sheet-config" aria-labelledby="t-cfg">
+    <form method="dialog" class="sheet__form" data-form="config">
+      <header class="sheet__head"><h2 class="h2" id="t-cfg">Meus dados</h2><button class="sheet__x" value="cancel" formnovalidate aria-label="Fechar">×</button></header>
+      <div data-form-host="perfil"></div>
+      <button class="btn btn--primary btn--block" value="ok">Salvar alterações</button>
+      <div class="cfg-extra">
+        <p class="t3">Cópia de segurança</p>
+        <p class="t3x">Os dados ficam só neste aparelho. Se trocar de celular ou limpar o navegador, eles somem. Faça uma cópia de vez em quando.</p>
+        <div class="cfg-btns">
+          <button class="btn btn--ghost" type="button" data-action="exportar">Baixar cópia</button>
+          <label class="btn btn--ghost">Restaurar cópia<input type="file" accept="application/json,.json" data-action="importar" hidden></label>
+        </div>
+        <button class="btn btn--danger" type="button" data-action="apagar">Apagar todos os meus dados</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- molde dos campos do perfil (usado na configuração inicial e em "Meus dados") -->
+  <template id="tpl-perfil">
+    <fieldset class="grupo">
+      <legend class="t3">Você</legend>
+      <div class="field-row">
+        <label class="field"><span>Seu nome</span><input name="nome" type="text" maxlength="40" required autocomplete="given-name" placeholder="ex.: João Carlos"></label>
+        <label class="field"><span>Dependentes <span class="muted">(opcional)</span></span><input name="dependentes" type="number" min="0" max="10" inputmode="numeric" placeholder="0"></label>
+      </div>
+    </fieldset>
+    <fieldset class="grupo">
+      <legend class="t3">Contrato</legend>
+      <div class="field-row">
+        <label class="field"><span>Empresa <span class="muted">(opcional)</span></span><input name="empresa" type="text" maxlength="40" placeholder="ex.: Corteva"></label>
+        <label class="field"><span>Cidade <span class="muted">(opcional)</span></span><input name="local" type="text" maxlength="40" placeholder="ex.: Itumbiara · GO"></label>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>Início do contrato</span><input name="inicio" type="date" required></label>
+        <label class="field"><span>Fim previsto</span><input name="fim" type="date" required></label>
+      </div>
+      <label class="field"><span>Quantas safras você faz por ano</span><input name="safrasAno" type="number" min="1" max="6" inputmode="numeric" required placeholder="ex.: 2"></label>
+    </fieldset>
+    <fieldset class="grupo">
+      <legend class="t3">Escala e salário</legend>
+      <label class="field"><span>Sua escala de trabalho</span>
+        <select name="escala" required>
+          <option value="" disabled selected>Escolha a escala</option>
+          <option value="6x1">Segunda a sábado (6x1)</option>
+          <option value="5x2">Segunda a sexta (5x2)</option>
+          <option value="12x36">12x36 (um plantão a cada dois dias)</option>
+          <option value="outra">Outra</option>
+        </select>
+      </label>
+      <div class="field-row">
+        <label class="field"><span>Valor da sua hora</span><span class="money"><span>R$</span><input name="valorHora" type="text" inputmode="decimal" required placeholder="0,00"></span></label>
+        <label class="field" data-escala="6x1 5x2 outra"><span>Horas pagas por mês</span><input name="horasMes" type="number" min="40" max="260" inputmode="numeric" required placeholder="ex.: 220"></label>
+        <label class="field" data-escala="12x36"><span>Horas pagas por plantão</span><input name="horasPlantao" type="number" min="1" max="24" step="0.5" inputmode="decimal" required placeholder="ex.: 12"></label>
+      </div>
+      <div class="field-row" data-escala="12x36">
+        <label class="field"><span>Dia do primeiro plantão</span><input name="primeiroPlantao" type="date" required></label>
+        <p class="field-dica">Com esse dia, contamos os plantões de cada mês (15 ou 16) para o salário e o cartão alimentação.</p>
+      </div>
+      <label class="field" data-escala="outra"><span>Dias de trabalho por mês</span><input name="diasTrabalho" type="number" min="1" max="31" inputmode="numeric" required placeholder="ex.: 22"></label>
+      <label class="field"><span>Desconto do refeitório por dia trabalhado <span class="muted">(sai do salário · opcional)</span></span><span class="money"><span>R$</span><input name="refeitorioDia" type="text" inputmode="decimal" placeholder="0,00"></span></label>
+      <div class="field-row">
+        <label class="field"><span>Máximo de horas extras / mês <span class="muted">(opcional)</span></span><input name="tetoExtra" type="number" min="0" max="120" inputmode="numeric" placeholder="sem limite"></label>
+        <label class="field"><span>Dias de pagamento <span class="muted">(opcional)</span></span><input name="diasPagamento" type="text" inputmode="numeric" placeholder="ex.: 5, 20"></label>
+      </div>
+    </fieldset>
+    <fieldset class="grupo">
+      <legend class="t3">Cartão alimentação <span class="muted">(deixe em branco se não tiver)</span></legend>
+      <label class="field"><span>Crédito por dia trabalhado</span><span class="money"><span>R$</span><input name="cartaoDia" type="text" inputmode="decimal" placeholder="0,00"></span></label>
+    </fieldset>
+    <fieldset class="grupo">
+      <legend class="t3">Benefícios incluídos <span class="muted">(opcional)</span></legend>
+      <label class="field"><span>Separe por vírgula</span><input name="beneficios" type="text" maxlength="160" placeholder="ex.: Plano de saúde, Transporte, Plano farmácia"></label>
+    </fieldset>
+  </template>
+
+  <div class="toast" role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>

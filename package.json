@@ -1,0 +1,10 @@
+{
+  "name": "nova-safra",
+  "private": true,
+  "description": "Planejamento financeiro para quem trabalha por safra",
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@vercel/blob": "2.6.0",
+    "web-push": "3.6.7"
+  }
+}

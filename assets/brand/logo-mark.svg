@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Nova Safra">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17d39a"/>
+      <stop offset="1" stop-color="#07a273"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#g)"/>
+  <!-- terra -->
+  <path d="M118 404c22-46 78-72 138-72s116 26 138 72z" fill="#fff"/>
+  <!-- caule -->
+  <path d="M256 352c0-46-4-84 6-124" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>
+  <!-- folha esquerda -->
+  <path d="M252 292c-44 14-106 2-130-70 66-20 116 6 130 70z" fill="#fff"/>
+  <!-- folha direita, maior: crescimento -->
+  <path d="M264 236c-6-70 40-122 132-126 8 86-46 132-132 126z" fill="#fff"/>
+  <!-- nervuras -->
+  <path d="M246 286c-30-12-58-30-84-54" fill="none" stroke="#0bb581" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+  <path d="M270 230c30-30 62-66 104-96" fill="none" stroke="#0bb581" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+</svg>
