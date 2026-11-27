@@ -596,18 +596,17 @@
           <option value="" disabled selected>Escolha a escala</option>
           <option value="6x1">Segunda a sábado (6x1)</option>
           <option value="5x2">Segunda a sexta (5x2)</option>
-          <option value="12x36">12x36 (um plantão a cada dois dias)</option>
+          <option value="12x36">12x36 (trabalha um dia sim, outro não)</option>
           <option value="outra">Outra</option>
         </select>
       </label>
       <div class="field-row">
         <label class="field"><span>Valor da sua hora</span><span class="money"><span>R$</span><input name="valorHora" type="text" inputmode="decimal" required placeholder="0,00"></span></label>
-        <label class="field" data-escala="6x1 5x2 outra"><span>Horas pagas por mês</span><input name="horasMes" type="number" min="40" max="260" inputmode="numeric" required placeholder="ex.: 220"></label>
-        <label class="field" data-escala="12x36"><span>Horas pagas por plantão</span><input name="horasPlantao" type="number" min="1" max="24" step="0.5" inputmode="decimal" required placeholder="ex.: 12"></label>
+        <label class="field"><span>Horas pagas por mês <span class="muted">(do contrato)</span></span><input name="horasMes" type="number" min="40" max="260" inputmode="numeric" required placeholder="ex.: 220"></label>
       </div>
       <div class="field-row" data-escala="12x36">
-        <label class="field"><span>Dia do primeiro plantão</span><input name="primeiroPlantao" type="date" required></label>
-        <p class="field-dica">Com esse dia, contamos os plantões de cada mês (15 ou 16) para o salário e o cartão alimentação.</p>
+        <label class="field"><span>Seu primeiro dia de trabalho</span><input name="primeiroPlantao" type="date" required></label>
+        <p class="field-dica">A partir dele, contamos os dias que você trabalha em cada mês (15 ou 16). O salário continua pelas horas do contrato; os dias contam para o cartão alimentação e para as faltas.</p>
       </div>
       <label class="field" data-escala="outra"><span>Dias de trabalho por mês</span><input name="diasTrabalho" type="number" min="1" max="31" inputmode="numeric" required placeholder="ex.: 22"></label>
       <label class="field"><span>Desconto do refeitório por dia trabalhado <span class="muted">(sai do salário · opcional)</span></span><span class="money"><span>R$</span><input name="refeitorioDia" type="text" inputmode="decimal" placeholder="0,00"></span></label>

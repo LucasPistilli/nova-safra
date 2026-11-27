@@ -85,7 +85,7 @@
   /* ---------- Escala de trabalho ----------
      6x1   → trabalha de segunda a sábado
      5x2   → trabalha de segunda a sexta
-     12x36 → um plantão a cada dois dias, contando a partir do primeiro plantão
+     12x36 → trabalha um dia sim, outro não, contando a partir do primeiro dia de trabalho
      outra → a pessoa informa quantos dias trabalha por mês */
   const ESCALAS = {
     '6x1': 'Segunda a sábado (6x1)',
@@ -122,10 +122,13 @@
     const frac = fracaoMes(perfil, mk);
     const plantao = perfil.escala === '12x36';
     const diasEscala = diasDeTrabalho(perfil, mk);
-    // 12x36: paga as horas dos plantões do mês; demais escalas: horas mensais do contrato
-    const horasPlantao = perfil.horasPlantao || 12;
-    const horasNormais = plantao ? diasEscala * horasPlantao : perfil.horasMes * frac;
-    const horasDia = plantao ? horasPlantao : perfil.horasMes / 30;
+    // salário: horas mensais do contrato (ex.: 220h) em todas as escalas.
+    // a escala define os dias trabalhados (cartão alimentação, refeitório, faltas).
+    // no 12x36, uma falta é um dia de 12h; nas demais, 1/30 das horas do mês.
+    const horasMes = perfil.horasMes || 220;
+    const horasPlantao = 12;
+    const horasNormais = horasMes * frac;
+    const horasDia = plantao ? horasPlantao : horasMes / 30;
     const extras = Math.min(Math.max(+mesInfo.extras || 0, 0), tetoExtra(perfil));
     const doMes = ocorrencias.filter(o => o.data.slice(0, 7) === mk);
     const faltas = doMes.filter(o => o.tipo === 'falta').length;

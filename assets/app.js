@@ -60,7 +60,7 @@
     return {
       nome: '', dependentes: 0, empresa: '', local: '',
       inicio: '', fim: '', safrasAno: null,
-      escala: '', valorHora: null, horasMes: null, horasPlantao: null, primeiroPlantao: '', diasTrabalho: null,
+      escala: '', valorHora: null, horasMes: null, primeiroPlantao: '', diasTrabalho: null,
       tetoExtra: null, diasPagamento: [], cartaoDia: 0, refeitorioDia: 0, beneficios: [],
     };
   }
@@ -263,9 +263,7 @@
     bind('pag-titulo', 'Salário · ' + descEscala(p) + (p.tetoExtra > 0 ? ' · até ' + p.tetoExtra + 'h extra' : ''));
 
     let linhas =
-      (s.plantao
-        ? '<div><dt>' + s.diasEscala + (s.diasEscala === 1 ? ' plantão' : ' plantões') + ' × ' + fmtH(s.horasPlantao) + ' × ' + brl(p.valorHora) + '</dt><dd>' + brl(s.vNormal) + '</dd></div>'
-        : '<div><dt>' + fmtH(s.horasNormais) + ' normais × ' + brl(p.valorHora) + (s.frac < 1 ? ' <span class="muted">(mês parcial)</span>' : '') + '</dt><dd>' + brl(s.vNormal) + '</dd></div>') +
+      '<div><dt>' + fmtH(s.horasNormais) + ' normais × ' + brl(p.valorHora) + (s.frac < 1 ? ' <span class="muted">(mês parcial)</span>' : '') + (s.plantao ? ' <span class="muted">· ' + s.diasEscala + ' dias de trabalho</span>' : '') + '</dt><dd>' + brl(s.vNormal) + '</dd></div>' +
       '<div><dt>' + fmtH(s.extras) + ' extras (+50%)' + (p.tetoExtra > 0 ? ' <span class="muted">teto ' + p.tetoExtra + 'h</span>' : '') + '</dt><dd>' + brl(s.vExtra) + '</dd></div>';
     if (s.descFaltas > 0) linhas += '<div><dt>' + s.faltas + (s.faltas === 1 ? ' falta' : ' faltas') + ' sem atestado <span class="muted">(estimado)</span></dt><dd class="neg">− ' + brl(s.descFaltas) + '</dd></div>';
     linhas +=
@@ -303,12 +301,12 @@
 
     html('meses-lista', meses.filter(m => m !== mk).reverse().map(m => {
       const x = C.salarioMes(p, m, state.meses[m] || {}, state.ocorrencias);
-      const det = (x.plantao ? x.diasEscala + ' plantões' : fmtH(x.horasNormais)) + ' + ' + fmtH(x.extras) + ' extras · ' + (x.faltas + x.atestados ? (x.faltas + x.atestados) + ' falta(s)' : 'sem faltas');
+      const det = fmtH(x.horasNormais) + (x.plantao ? ' (' + x.diasEscala + ' dias)' : '') + ' + ' + fmtH(x.extras) + ' extras · ' + (x.faltas + x.atestados ? (x.faltas + x.atestados) + ' falta(s)' : 'sem faltas');
       return '<button class="card mes" data-mes-pag="' + m + '"><div><p class="h3">' + nomeMesAno(m) + '</p><p class="t3x">' + det + '</p></div><div class="mes__valor"><p class="num">' + brl0(x.liquido) + '</p><p class="t3x">' + (m > C.mesKey(hoje()) ? 'previsão' : 'líquido estimado') + '</p></div></button>';
     }).join(''));
   }
   function descEscala(p) {
-    if (p.escala === '12x36') return '12x36 · ' + fmtH(p.horasPlantao || 12) + ' por plantão';
+    if (p.escala === '12x36') return '12x36 · ' + (p.horasMes || 220) + 'h/mês';
     if (p.escala === '6x1') return '6x1 · ' + p.horasMes + 'h/mês';
     if (p.escala === '5x2') return '5x2 · ' + p.horasMes + 'h/mês';
     return p.horasMes + 'h/mês' + (p.diasTrabalho ? ' · ' + p.diasTrabalho + ' dias' : '');
@@ -890,7 +888,7 @@
     set('inicio', p.inicio); set('fim', p.fim); set('safrasAno', p.safrasAno);
     // perfis antigos, sem escala, abrem como "Outra"
     set('escala', p.escala || (p.inicio ? 'outra' : ''));
-    set('valorHora', money('valorHora')); set('horasMes', p.horasMes); set('horasPlantao', p.horasPlantao);
+    set('valorHora', money('valorHora')); set('horasMes', p.horasMes || (p.escala === '12x36' ? 220 : null));
     set('primeiroPlantao', p.primeiroPlantao); set('diasTrabalho', p.diasTrabalho);
     if (p.tetoExtra > 0) set('tetoExtra', p.tetoExtra);
     set('diasPagamento', (p.diasPagamento || []).join(', '));
@@ -898,7 +896,7 @@
     set('beneficios', (p.beneficios || []).join(', '));
     sincronizarEscala(host);
     $('[name="escala"]', host).addEventListener('change', () => sincronizarEscala(host));
-    // primeiro plantão sugere o início do contrato
+    // primeiro dia de trabalho sugere o início do contrato
     $('[name="inicio"]', host).addEventListener('change', e => {
       const pp = $('[name="primeiroPlantao"]', host);
       if (!pp.value) pp.value = e.target.value;
@@ -927,8 +925,7 @@
       safrasAno: Math.max(parseInt(g('safrasAno'), 10) || 1, 1),
       escala,
       valorHora: num(g('valorHora')),
-      horasMes: escala === '12x36' ? null : parseInt(g('horasMes'), 10),
-      horasPlantao: escala === '12x36' ? num(g('horasPlantao')) : null,
+      horasMes: parseInt(g('horasMes'), 10),
       primeiroPlantao: escala === '12x36' ? g('primeiroPlantao') : '',
       diasTrabalho: escala === 'outra' ? parseInt(g('diasTrabalho'), 10) : null,
       tetoExtra: parseInt(g('tetoExtra'), 10) > 0 ? parseInt(g('tetoExtra'), 10) : null,
@@ -941,7 +938,7 @@
     if (!(p.valorHora > 0 && p.valorHora < 1000)) return erro('valorHora', 'Informe o valor da sua hora, ex.: 13,29');
     if (p.fim < p.inicio) return erro('fim', 'O fim precisa ser depois do início');
     if (C.diasEntre(C.parse(p.inicio), C.parse(p.fim)) > 730) return erro('fim', 'O contrato pode ter no máximo 2 anos aqui');
-    if (escala === '12x36' && (p.primeiroPlantao < p.inicio || p.primeiroPlantao > p.fim)) return erro('primeiroPlantao', 'O primeiro plantão precisa estar dentro do contrato');
+    if (escala === '12x36' && (p.primeiroPlantao < p.inicio || p.primeiroPlantao > p.fim)) return erro('primeiroPlantao', 'O primeiro dia de trabalho precisa estar dentro do contrato');
     return p;
   }
 

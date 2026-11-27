@@ -1,6 +1,6 @@
 /* Nova Safra — funciona sem internet depois da primeira visita.
    Ao mudar qualquer arquivo do site, aumente a VERSAO para os celulares baixarem a nova. */
-const VERSAO = 'nova-safra-v5';
+const VERSAO = 'nova-safra-v6';
 const ARQUIVOS = [
   './', './index.html', './manifest.webmanifest',
   './assets/styles.css', './assets/calc.js', './assets/app.js',
